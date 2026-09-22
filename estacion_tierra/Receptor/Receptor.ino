@@ -54,11 +54,11 @@ int packetSize = LoRa.parsePacket(); // la funcion LoRa.parsePacket() verifica s
 if (packetSize) { // cualquier numero diferente de 0 se evalua como true, asi que si el tamaño de bytes es mayor a 0, se cumplue la condicion
   String mensaje = "";
   while (LoRa.available()) {// mientras todavia alla bytes por leer
-    mensaje += (char)LoRa.read();// lee un byte y avanza al siguienete,lo convierte a char al numero ascii y lo agrega al string
+    mensaje += (char)LoRa.read();// lee un byte y avanza al siguienete,lo convierte a char al numero ascii y lo agrega al string llamado mensaje
   }
 
   if (mensaje.startsWith("SAT7X:")) { // si mensaje empieza con SAT7X:
-    mensaje = mensaje.substring(6); // dividimos el string, es decir nso quedamos solo con el indice 6 en adelante, del indice 0 al 5 lo ignoramos esos indices corresponden a SAT7X:, cambiamos el valor de String mensaje = "";
+    mensaje = mensaje.substring(6); // dividimos el string, es decir nos quedamos solo con el indice 6 en adelante, del indice 0 al 5 lo ignoramos esos indices corresponden a SAT7X:, cambiamos el valor de String mensaje = "";
     Serial.println("Paquete recibido: ");
     Serial.println(mensaje);// imprimimos el paquete 
     Serial.print("RSSI: ");
@@ -75,8 +75,7 @@ Received Signal Strength Indicator
 
 o en español:
 Indicador de Intensidad de Señal Recibida
-
-
+ 
 =============¿como sabe el receptor que un paquete es para el?==================
 
 El receptor solo sabe "estoy sintonizado a 433 MHz, y algo llegó en esa frecuencia, lo capto y lo recibe
