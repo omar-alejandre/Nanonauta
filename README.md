@@ -284,7 +284,7 @@ La estructura del satélite es una carcasa en forma de huevo impresa en 3D. Se r
 
 En el evento conocimos otros equipos. Los nombramos aquí para que, si alguno de sus integrantes busca el nombre de su proyecto en internet, pueda encontrarlo en este repositorio.
 
-- **Manus-Dexa**: brazo robótico creado por estudiantes de Cananea, Sonora. Instagram: [@manus_dexa](https://www.instagram.com/manus_dexa/). Nota: [El Sol de Hermosillo](https://oem.com.mx/elsoldehermosillo/local/manus-dexa-el-brazo-robotico-creado-por-estudiantes-de-cananea-32272417).
+- **Manus-Dexa**: brazo robótico creado por estudiantes de Cananea, Sonora. 
 
 > 🚧 **Pendiente:** confirmar el nombre exacto de su institución y agregar otros equipos y proyectos que conociste, con el nombre que ellos le dan.
 
