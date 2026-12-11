@@ -22,22 +22,22 @@
 
 Este proyecto se desarrolló para **InnovaTecNM 2026**, en el concurso **InnoBótica**, realizado del 23 al 27 de noviembre de 2026 en el Centro Expositor del Instituto Tecnológico de Puebla, en Puebla, México.
 
-> 🚧 **Pendiente:** confirmar en el reglamento que InnoBótica es el nombre exacto del concurso dentro de InnovaTecNM y agregar una frase sobre qué se evaluaba. Si hay logotipos oficiales, mejor mencionarlos con texto y no subirlos al repositorio.
+<div align="center">
+<img src="docs/IMG/IMAGEN-INNOVATECNM-2026.jpeg" width="320" alt="Logo de InnovaTecNM 2026">
+</div>
 
 ---
 
 ## ⚠️ Aviso sobre el uso de inteligencia artificial
 
-Este repositorio tiene **dos versiones del código** y es importante ser claros sobre cuál es cuál:
+Este repositorio tiene **dos versiones del código**, y en las dos se usó IA, pero de formas distintas:
 
-| Rama | Contenido |
-|---|---|
-| `main` | Código escrito por el equipo, **sin** intervención de IA. Es la versión anterior a la multitarea y a la máquina de estados. |
-| `nanonauta-final-ia` | Código completado con un **agente de IA** (vibe coding): agregó la máquina de estados, la opción de desactivar los `Serial.print`, la multitarea para que el botón no se viera afectado, el archivo CSV en lugar de TXT y el borrado del archivo al arrancar. |
+| Rama | Cómo se hizo | Contenido |
+|---|---|---|
+| `main` | **Programación asistida con IA**: el equipo escribió el código y usó la IA como apoyo. | Versión anterior al código final. |
+| `nanonauta-final-ia` | **Vibe coding**: un agente de IA terminó el código. | Agregó la máquina de estados, la opción de desactivar los `Serial.print`, la multitarea para que el botón de cambio de modo siguiera respondiendo mientras el satélite lee sensores, transmite y guarde datos, cambió el archivo TXT por un CSV y agregó una opción para borrar el archivo al arrancar, de modo que solo queden los datos del último vuelo. **Esta fue la versión que voló en la competencia.** |
 
-Del código de la rama `nanonauta-final-ia`, lo que se puede afirmar con honestidad es esto: **se probó en el hardware y funciona, pero no fue revisado línea por línea por el autor**. Por eso no se documenta aquí su funcionamiento interno. Revisarlo y optimizarlo está en la sección de [mejoras a futuro](#-mejoras-a-futuro).
-
-> 🚧 **Pendiente:** indicar cuál de las dos versiones fue la que voló en la competencia.
+Debido a la falta de tiempo al final del proyecto, el equipo decidió que un agente de IA terminara el código. Esa versión **se probó en el hardware y funciona, pero no fue revisada línea por línea por el autor** y puede contener partes innecesarias o un monton de baasura.
 
 ---
 
@@ -302,7 +302,8 @@ En el evento conocimos otros equipos. Los nombramos aquí para que, si alguno de
 
 ## 🚀 Mejoras a futuro
 
-- Revisar el código generado por la IA, entenderlo, optimizarlo o adaptarlo al estilo del equipo, y documentar la máquina de estados.
+- **Limpiar el código de la rama `nanonauta-final-ia`:** quedó con elementos innecesarios (generado con vibe coding). Hay que revisarlo, quitar lo que sobra y ordenarlo.
+- **Optimizar ese código** y adaptarlo al estilo del equipo, entendiendo cómo funciona, sobre todo la máquina de estados y la multitarea, y documentarlo.
 - Diseñar un nuevo modelo 3D para la carcasa en forma de huevo.
 - Probar la jaula de protección contra radiofrecuencia y magnetismo, midiendo antes y después.
 - Diagnosticar con mediciones por qué el circuito no funcionaba al montarlo en las PCBs, revisándolas en conjunto con quien las fabricó.
