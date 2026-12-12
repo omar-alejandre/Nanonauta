@@ -67,9 +67,13 @@ Los sensores I2C y los módulos SPI se conectaron **en cadena** (*daisy chain*):
 - **I2C:** los cables SDA y SCL salen de la RP2040 al QMC5883P y de ahí pasan al MPU6050. Del MPU6050 salen, por sus pines auxiliares **XDA y XCL**, hacia el BMP280. 
 - **SPI:** los cables SCK, MOSI y MISO salen de la RP2040 al lector microSD y de ahí pasan al módulo NRF24. Los cables CS (microSD), CSN y CE (NRF24) sí van directos a la RP2040, porque cada módulo necesita su propia señal de selección y un pin que es de radio de la antena.
 
-**El BMP280 y los pines auxiliares del MPU6050.** En este montaje el BMP280 se conectó a los pines auxiliares **XDA y XCL** del MPU6050. También se pudo haber conectado directamente a los pines **SDA y SCL** del MPU6050 sin usar los auxiliares, y funcionaría igual. Se usaron los auxiliares por curiosidad, para probar esa función del MPU6050.
+**El BMP280 y los pines auxiliares del MPU6050:**
+<br>
+En este montaje el BMP280 se conectó a los pines auxiliares **XDA y XCL** del MPU6050. También se pudo haber conectado directamente a los pines **SDA y SCL** del MPU6050 sin usar los auxiliares, y funcionaría igual. Se usaron los auxiliares por curiosidad, para probar esa función del MPU6050.
 
-**Alimentación en cadena.** La misma idea se usó para la alimentación: el **3.3 V** y el **GND** pasan de un módulo a otro. Por eso en el diagrama el cable rojo sale de un sensor o módulo hacia el siguiente, en lugar de llegar cada uno desde el regulador. Solo el GPS, el QMC5883P y el lector microSD toman su 3.3 V directamente del regulador, en el pin 3V3 de cada módulo.
+**Alimentación en cadena:**
+<br>
+La misma idea se usó para la alimentación: el **3.3 V** y el **GND** pasan de un módulo a otro. Por eso en el diagrama el cable rojo sale de un sensor o módulo hacia el siguiente, en lugar de llegar cada uno desde el regulador. Solo el GPS, el QMC5883P y el lector microSD toman su 3.3 V directamente del regulador, en el pin 3V3 de cada módulo.
 
 ---
 
@@ -81,7 +85,7 @@ Los sensores I2C y los módulos SPI se conectaron **en cadena** (*daisy chain*):
 |---|---|---|---|
 | Microcontrolador | Waveshare RP2040-Zero | — | Procesamiento central |
 | IMU | MPU6050 | I2C | Aceleración, giroscopio y temperatura |
-| Barómetro | BMP280 | I2C (pines auxiliares XDA/XCL del MPU6050) | Temperatura, presión y altitud barométrica |
+| Barómetro | BMP280 | I2C| Temperatura, presión y altitud barométrica |
 | Magnetómetro | QMC5883P | I2C | Campo magnético en 3 ejes |
 | GPS | NEO-6M (módulo GY-GPS6MU2) con antena cerámica externa | UART (Serial1) | Posición, altitud y satélites |
 | Radio | NRF24L01+ PA+LNA | SPI1 | Transmisión de telemetría |
