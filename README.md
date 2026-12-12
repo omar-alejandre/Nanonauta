@@ -37,7 +37,7 @@ Este repositorio tiene **dos versiones del código**, y en las dos se usó IA, p
 | `main` | **Programación asistida con IA**: el equipo escribió el código y usó la IA como apoyo. | Versión anterior al código final. |
 | `nanonauta-final-ia` | **Vibe coding**: un agente de IA terminó el código. | Agregó la máquina de estados, la opción de desactivar los `Serial.print`, la multitarea para que el botón de cambio de modo siguiera respondiendo mientras el satélite lee sensores, transmite y guarde datos, cambió el archivo TXT por un CSV y agregó una opción para borrar el archivo al arrancar, de modo que solo queden los datos del último vuelo. **Esta fue la versión que voló en la competencia.** |
 
-Debido a la falta de tiempo al final del proyecto, el equipo decidió que un agente de IA terminara el código. Esa versión **se probó en el hardware y funciona, pero no fue revisada línea por línea por el autor** y puede contener partes innecesarias o un monton de baasura.
+Debido a la falta de tiempo al final del proyecto, el equipo decidió que un agente de IA terminara el código. Esa versión **se probó en el hardware y funciona, pero no fue revisada línea por línea por el autor** y puede contener partes innecesarias o un monton de basura.
 
 ---
 
@@ -47,54 +47,29 @@ Debido a la falta de tiempo al final del proyecto, el equipo decidió que un age
 
 | Aspecto | Detalle |
 |---|---|
-| **Plataforma** | Waveshare RP2040-Zero |
+| **Microcontrolador** | Waveshare RP2040-Zero |
 | **Radio** | NRF24L01+ con PA+LNA y antena |
 | **Sensores** | MPU6050 (IMU), BMP280 (barómetro), QMC5883P (magnetómetro), GPS |
 | **Almacenamiento** | microSD por SPI, comparte el bus SPI1 con el radio |
-| **Alimentación** | Pack de 7.4 V con dos reguladores MP1584 y un divisor FZ0430 para medir la batería |
-| **Identificador de equipo** | `TEAM_ID` = `72524-17` |
+| **Alimentación** | Una pila de 7.4 V con dos reguladores MP1584 y un divisor FZ0430 para medir la batería |
+| **Identificador de equipo** | 72524-17 |
 
 ---
 
 ## 🏗️ Arquitectura del sistema
 
-```mermaid
-flowchart TB
-    subgraph SENSORES["🔬 Sensores"]
-        MPU["MPU6050<br/>Acelerómetro + Giroscopio"]
-        BMP["BMP280<br/>Temp + Presión + Altitud"]
-        MAG["QMC5883P<br/>Magnetómetro"]
-        GPS["GPS<br/>NMEA"]
-    end
+<div align="center">
+<img src="docs/IMG/diagrama-conexion-completo.svg" width="1200" alt="Diagrama de conexión completo de Nanonauta">
+</div>
 
-    subgraph MCU["⚙️ Microcontrolador"]
-        RP["RP2040-Zero"]
-    end
+Los sensores I2C y los módulos SPI se conectaron **en cadena** (*daisy chain*): en lugar de llevar un cable desde la RP2040 hasta cada módulo, los cables salen de un módulo y llegan al siguiente.
 
-    subgraph COMMS["📡 Comunicaciones"]
-        NRF["NRF24L01+ PA+LNA"]
-    end
+- **I2C:** los cables SDA y SCL salen de la RP2040 al QMC5883P y de ahí pasan al MPU6050. Del MPU6050 salen, por sus pines auxiliares **XDA y XCL**, hacia el BMP280. 
+- **SPI:** los cables SCK, MOSI y MISO salen de la RP2040 al lector microSD y de ahí pasan al módulo NRF24. Los cables CS (microSD), CSN y CE (NRF24) sí van directos a la RP2040, porque cada módulo necesita su propia señal de selección y un pin que es de radio de la antena.
 
-    subgraph STORAGE["💾 Almacenamiento"]
-        SD["microSD<br/>archivo CSV"]
-    end
+**El BMP280 y los pines auxiliares del MPU6050.** En este montaje el BMP280 se conectó a los pines auxiliares **XDA y XCL** del MPU6050. También se pudo haber conectado directamente a los pines **SDA y SCL** del MPU6050 sin usar los auxiliares, y funcionaría igual. Se usaron los auxiliares por curiosidad, para probar esa función del MPU6050.
 
-    subgraph GND["🖥️ Estación de tierra"]
-        RX["Receptor<br/>Arduino UNO Q + NRF24"]
-        WEB["Página web<br/>de la estación"]
-    end
-
-    MPU -->|I2C| RP
-    BMP -->|I2C| RP
-    MAG -->|I2C| RP
-    GPS -->|UART Serial1| RP
-
-    RP -->|SPI1| NRF
-    RP -->|SPI1| SD
-
-    NRF -.->|RF 2.4 GHz| RX
-    RX --> WEB
-```
+**Alimentación en cadena.** La misma idea se usó para la alimentación: el **3.3 V** y el **GND** pasan de un módulo a otro. Por eso en el diagrama el cable rojo sale de un sensor o módulo hacia el siguiente, en lugar de llegar cada uno desde el regulador. Solo el GPS, el QMC5883P y el lector microSD toman su 3.3 V directamente del regulador, en el pin 3V3 de cada módulo.
 
 ---
 
@@ -106,16 +81,16 @@ flowchart TB
 |---|---|---|---|
 | Microcontrolador | Waveshare RP2040-Zero | — | Procesamiento central |
 | IMU | MPU6050 | I2C | Aceleración, giroscopio y temperatura |
-| Barómetro | BMP280 | I2C | Temperatura, presión y altitud barométrica |
+| Barómetro | BMP280 | I2C (pines auxiliares XDA/XCL del MPU6050) | Temperatura, presión y altitud barométrica |
 | Magnetómetro | QMC5883P | I2C | Campo magnético en 3 ejes |
-| GPS | ATGM336H | UART (Serial1) | Posición, altitud y satélites |
+| GPS | NEO-6M (módulo GY-GPS6MU2) con antena cerámica externa | UART (Serial1) | Posición, altitud y satélites |
 | Radio | NRF24L01+ PA+LNA | SPI1 | Transmisión de telemetría |
-| Almacenamiento | Módulo microSD | SPI1 | Respaldo local de datos |
-| Alimentación | Pack de 7.4 V | — | Batería principal |
-| Reguladores | 2 × MP1584 | — | Reducción a las tensiones de trabajo |
+| Almacenamiento | Módulo lector microSD (3.3 V, sin regulador) | SPI1 | Respaldo local de datos |
+| Batería | 2 × celdas Li-Ion 18650 en serie (2S, 7.4 V) | — | Alimentación principal |
+| Protección | BMS de 2S | — | Protección de la batería |
+| Reguladores | 2 × MP1584EN | — | Uno reduce a 5 V (RP2040-Zero) y otro a 3.3 V (sensores, GPS, NRF24 y microSD) |
+| Interruptores | 2 | — | El 1 es general; el 2 conecta el regulador de 5 V con la RP2040-Zero |
 | Medición de batería | Módulo FZ0430 | ADC (GP29) | Divisor de tensión (÷5) |
-
-> 🚧 **Pendiente:** confirmar el modelo exacto del GPS, la capacidad y química de la batería, y el modelo del lector microSD. Aquí también puede ir la lista de materiales completa o un enlace al Anexo D de `docs/`.
 
 ### Estación de tierra
 
@@ -126,30 +101,53 @@ flowchart TB
 
 ---
 
-## 📌 Mapa de pines y diagrama de conexión
+## 📌 Mapa de pines
 
-> 🚧 **Pendiente:** completar la tabla con los pines reales del código (NRF24: CE y CSN; microSD: CS; SPI1; I2C; Serial1; ADC) y agregar el diagrama de conexión. El pinout de la RP2040-Zero puede ir debajo, con el crédito de la fuente de la imagen.
-
-| Función | Pin | Periférico |
+| Función | Pin | Modulo o Sensor|
 |---|---|---|
-| SDA / SCL (I2C) | 🚧 | MPU6050, BMP280, QMC5883P |
-| SCK / MOSI / MISO (SPI1) | 🚧 | NRF24 + microSD (compartido) |
-| CSN / CE | 🚧 | NRF24 |
-| CS | 🚧 | microSD |
-| TX / RX (Serial1) | 🚧 | GPS |
-| GP29 | ADC | Medición de batería (FZ0430) |
+| SDA (I2C) | GP4 | QMC5883P → MPU6050 → BMP280 |
+| SCL (I2C) | GP5 | QMC5883P → MPU6050 → BMP280 |
+| SCK (SPI1) | GP10 | microSD y NRF24 (compartido) |
+| MOSI (SPI1) | GP11 | microSD y NRF24 (compartido) |
+| MISO (SPI1) | GP12 | microSD y NRF24 (compartido) |
+| CS | GP13 | microSD |
+| CSN | GP3 | NRF24 |
+| CE | GP2 | NRF24 |
+| TX (Serial1) | GP0 | RX del GPS |
+| RX (Serial1) | GP1 | TX del GPS |
+| Botón | GP8 | Cambio entre modo normal y simulación (`INPUT_PULLUP`) |
+| ADC | GP29 | Medición de batería (FZ0430, divisor ÷5) |
+| LED RGB | GP16 | LED integrado de la RP2040-Zero |
 
-> **Nota:** el bus SPI1 lo comparten el radio y la microSD. Solo un dispositivo está activo a la vez, y se selecciona con su pin de Chip Select.
+### Pinout de la RP2040-Zero
+
+<div align="center">
+<img src="docs/Pinout-RP2040-ZERO.jpg" width="600" alt="Pinout de la RP2040-Zero">
+</div>
+
+<div align="center">
+*Imagen: pinout de la RP2040-Zero (Waveshare).*
+</div>
 
 ---
 
 ## 🔌 Alimentación
 
-El interruptor principal corta únicamente la batería. Los reguladores MP1584 bajan la tensión del pack de 7.4 V para alimentar la placa, los sensores y el radio. La batería se mide con el módulo FZ0430, un divisor de tensión que reduce la señal por 5 para poder leerla en el ADC.
+La energía viene de una batería de **dos celdas Li-Ion 18650 en serie (7.4 V)** con un BMS de 2S. De ahí sale a un bus de 7.4 V con dos interruptores y dos reguladores:
 
-> 🚧 **Pendiente:** agregar el diagrama de alimentación y mencionar el diodo de protección contra retorno por USB (ver [lecciones aprendidas](#-lecciones-aprendidas)).
+- **Interruptor 1 (general):** corta el positivo de la batería. Con él apagado, el satélite queda sin energía.
+- **Regulador MP1584EN a 5 V:** alimenta la RP2040-Zero por su pin 5V, a través del **interruptor 2**.
+- **Regulador MP1584EN a 3.3 V:** alimenta el GPS, los sensores I2C, el radio NRF24 y el lector microSD.
+- **Divisor FZ0430:** reduce el voltaje de la batería entre 5 para poder leerlo en el ADC de la RP2040-Zero (GP29).
+- **Interruptor 2 (placa):** va entre el regulador de 5 V y el pin 5V de la RP2040-Zero. Con él apagado, la placa queda desconectada del regulador, se apaga antes de conectarla al USB para programarla, asi los sensores siguen alimentados cuando el interruptor general sigue encendido.
 
----
+<div align="center">
+<img src="docs/IMG/diagrama-alimentacion.svg" width="900" alt="Diagrama de alimentación de Nanonauta">
+</div>
+
+> **Nota:** el GND de la batería, el de los sensores y módulos y el de la RP2040-Zero deben estar unidos (GND común). Sin una referencia de tierra compartida, las señales y las lecturas no funcionan bien.
+
+----
 
 ## 🔄 Comportamiento de la máquina de estados
 
@@ -161,8 +159,7 @@ El reglamento pide reportar el estado del vuelo en la telemetría con tres códi
 
 El flujo es de un solo sentido: `WAIT` → `DESC` → `LAND`.
 
-> Esta parte del código fue generada por un agente de IA (ver [aviso](#️-aviso-sobre-el-uso-de-inteligencia-artificial)). Aquí solo se describe su comportamiento observado; no se documenta su implementación.
-
+> Esta parte del código fue generada por un agente de IA (ver [aviso](#️-aviso-sobre-el-uso-de-inteligencia-artificial)). Aquí solo se describe su comportamiento observado.
 ---
 
 ## 📡 Formato de telemetría
