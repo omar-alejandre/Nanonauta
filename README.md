@@ -73,7 +73,7 @@ En este montaje el BMP280 se conectó a los pines auxiliares **XDA y XCL** del M
 
 **Alimentación en cadena:**
 <br>
-La misma idea se usó para la alimentación: el **3.3 V** y el **GND** pasan de un módulo a otro. Por eso en el diagrama el cable rojo sale de un sensor o módulo hacia el siguiente, en lugar de llegar cada uno desde el regulador. Solo el GPS, el QMC5883P y el lector microSD toman su 3.3 V directamente del regulador, en el pin 3V3 de cada módulo.
+La misma idea se usó para la alimentación, el **3.3 V** y el **GND** pasan de un módulo a otro. Por eso en el diagrama el cable rojo sale de un sensor o módulo hacia el siguiente, en lugar de llegar cada uno desde el regulador. Solo el GPS, el QMC5883P y el lector microSD toman su 3.3 V directamente del regulador, en el pin 3V3 de cada módulo.
 
 ---
 
